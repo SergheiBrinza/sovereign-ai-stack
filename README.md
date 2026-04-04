@@ -79,7 +79,7 @@ A complete, self-contained AI inference stack you own end-to-end:
 │                           │                                            │
 │             ┌─────────────▼─────────────┐                             │
 │             │      Cloudflare Tunnel     │                             │
-│             │   api.your-domain.com      │                             │
+│             │   (optional, zero-config)  │                             │
 │             └───────────────────────────┘                             │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
