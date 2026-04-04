@@ -137,16 +137,17 @@ The 3-second sleep allows the CUDA driver to complete context destruction across
 
 ### 2. Ollama Multi-Mode Architecture
 
-Four exclusive operating modes, each a dedicated systemd service:
+Each GPU can run an independent Ollama instance, or all GPUs combine into a single high-capacity instance. Modes are represented as dedicated systemd services — switching is atomic and persisted across reboots.
 
 ```
-Mode          Service                  GPU Assignment        Use Case
-──────────────────────────────────────────────────────────────────────
-single-0      ollama.service           CUDA_VISIBLE=0        Dev/light
-single-1      ollama-gpu1.service      CUDA_VISIBLE=1        Parallel run
-single-2      ollama-gpu2.service      CUDA_VISIBLE=2        Parallel run
-combined      ollama-combined.service  CUDA_VISIBLE=0,1,2    Large models
+Mode        GPU Assignment          Use Case
+────────────────────────────────────────────────────────────
+single      One dedicated GPU       Fast responses, low latency
+parallel    Each GPU independent    Serve multiple users simultaneously
+combined    All GPUs as one         Large models that exceed single-GPU VRAM
 ```
+
+The active mode is stored in a plain text file and read by the boot orchestrator — no daemon, no database, no cluster state.
 
 ### 3. vLLM Docker Architecture
 
@@ -242,40 +243,55 @@ async def systemctl_action(req: SystemctlRequest):
 
 ```
 systemd (host)
-├── gpu-master.service          ← Boot orchestrator
-├── host-api.service            ← Privilege bridge :9999
-├── ollama-combined.service     ← Ollama all-GPU inference :11434
-├── ollama-gpu1.service         ← Ollama single-GPU :11435
-├── ollama-gpu2.service         ← Ollama single-GPU :11436
-├── ollama-proxy.service        ← API router :8000
-├── ollama-vnc.service          ← Web dashboard :8081
-└── vllm-vnc.service            ← Web dashboard :8082
+├── gpu-master.service       ← Boot orchestrator — reads ~/.gpu_master, starts the right stack
+├── host-api.service         ← Privilege bridge — systemctl/nvidia-smi without sudo
+├── ollama-*.service         ← One service per mode (single / combined) — only one active
+├── ollama-proxy.service     ← API key router, OpenAI-compatible endpoint
+├── ollama-vnc.service       ← noVNC desktop: Ollama dashboard in the browser
+└── vllm-vnc.service         ← noVNC desktop: vLLM dashboard in the browser
 
 Docker (when vLLM active)
-├── vllm-gpu0                   ← Single GPU :8001
-├── vllm-gpu1                   ← Single GPU :8002
-├── vllm-gpu2                   ← Single GPU :8003
-└── vllm-multi                  ← Tensor parallel :8004
+├── vllm-single-*            ← One container per GPU, isolated CUDA context
+└── vllm-multi               ← All GPUs, tensor-parallel mode
 ```
 
+Every component is a standard systemd unit or Docker container. No custom orchestrator, no sidecar processes, no hidden state. The entire stack can be inspected with `systemctl status` and `docker ps`.
+
 ---
+
+## Requirements
+
+| Dependency | Minimum | Notes |
+|------------|---------|-------|
+| OS | Linux (systemd) | Debian 12+ / Ubuntu 22.04+ recommended |
+| GPU | Any CUDA-capable | NVIDIA driver ≥ 550, CUDA 12.x |
+| Docker | 24.0+ | With [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) |
+| Python | 3.11+ | PyQt5, FastAPI, Flask |
+| Ollama | Latest | [ollama.com](https://ollama.com) |
+| RAM | 16 GB+ | More improves model load times |
+
+Apple Silicon (Mac Studio / Mac Pro) is supported via the Ollama Metal backend. vLLM requires CUDA — use Ollama-only mode on Apple hardware.
 
 ## Quick Start
 
 ```bash
-# 1. Set initial GPU owner
-echo "ollama" > ~/.gpu_master
+# 1. Verify GPU access
+nvidia-smi                        # NVIDIA
+# or: system_profiler SPDisplaysDataType   # Apple Silicon
 
 # 2. Install systemd services
 sudo cp services/*.service /etc/systemd/system/
 sudo systemctl daemon-reload
 
-# 3. Enable boot orchestration
-sudo systemctl enable gpu-master.service host-api.service
-sudo systemctl enable ollama-proxy.service ollama-vnc.service vllm-vnc.service
+# 3. Set initial GPU owner and enable boot orchestration
+echo "ollama" > ~/.gpu_master
+sudo systemctl enable --now gpu-master.service host-api.service
+sudo systemctl enable --now ollama-proxy.service ollama-vnc.service
 
-# 4. Start
-sudo systemctl start host-api.service gpu-master.service
+# 4. Verify
+curl http://localhost:11434/api/tags        # Ollama responding
+curl http://localhost:8000/v1/models \      # Proxy responding
+  -H "Authorization: Bearer sk-your-key"
 ```
 
 ### API Key Configuration

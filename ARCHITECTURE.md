@@ -11,18 +11,14 @@ Cloudflare Tunnel (Zero Trust)
       ├──► your-ollama-domain ──► ollama_proxy.py :8000
       │                               │
       │                               ├── key lookup → mode/model
-      │                               ├── instance 0 → :11434
-      │                               ├── instance 1 → :11435
-      │                               ├── instance 2 → :11436
-      │                               └── combined   → :11434
+      │                               ├── single instance(s) → :1143x
+      │                               └── combined           → :11434
       │
       └──► your-vllm-domain ───► vllm_proxy.py :8020
                                      │
                                      ├── key lookup → container/model
-                                     ├── instance 0 → :8001
-                                     ├── instance 1 → :8002
-                                     ├── instance 2 → :8003
-                                     └── multi      → :8004
+                                     ├── single instance(s) → :800x
+                                     └── tensor-parallel    → :8004
 
 Internal Admin
       │
