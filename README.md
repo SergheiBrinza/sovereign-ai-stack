@@ -56,10 +56,11 @@ A complete, self-contained AI inference stack you own end-to-end:
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                        SOVEREIGN AI STACK                               │
 │                                                                         │
-│   ┌──────────┐    ┌──────────┐    ┌──────────┐                         │
-│   │  GPU 0   │    │  GPU 1   │    │  GPU 2   │   (any count, any brand)│
-│   └────┬─────┘    └────┬─────┘    └────┬─────┘                         │
-│        └───────────────┴───────────────┘                               │
+│         Your hardware — 1 GPU, 4 GPUs, Apple Silicon, DGX              │
+│      ┌──────────────────────────────────────────────────────┐          │
+│      │   gaming card · workstation · server · unified memory │          │
+│      └─────────────────────────┬────────────────────────────┘          │
+│                                │                                        │
 │                    GPU MUTEX LAYER                                      │
 │           (hardware exclusively assigned per stack)                     │
 │        ┌──────────────────────────────────┐                            │
