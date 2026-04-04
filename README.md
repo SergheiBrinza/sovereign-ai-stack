@@ -13,19 +13,19 @@ The stack does not care what you run it on. Whether you have a gaming rig under 
 <table>
 <tr>
 <td align="center" width="33%">
-<img src="images/dgx-spark.jpg" alt="NVIDIA DGX Spark" width="220"/>
+<img src="images/dgx.png" alt="NVIDIA DGX Spark" width="220"/>
 <br/>
 <b>NVIDIA DGX Spark</b><br/>
 <sub>GB10 Grace Blackwell · 128 GB unified memory<br/>Enterprise-grade on-premises AI compute</sub>
 </td>
 <td align="center" width="33%">
-<img src="images/mac-studio.jpg" alt="Apple Mac Studio" width="220"/>
+<img src="images/mac.png" alt="Apple Mac Studio" width="220"/>
 <br/>
 <b>Apple Mac Studio</b><br/>
 <sub>M4 Max / Ultra · up to 192 GB unified memory<br/>Silent, efficient, powerful</sub>
 </td>
 <td align="center" width="33%">
-<img src="images/tesla-gpu.jpg" alt="NVIDIA Tesla / RTX" width="220"/>
+<img src="images/carte.png" alt="NVIDIA Tesla / RTX" width="220"/>
 <br/>
 <b>Any NVIDIA GPU</b><br/>
 <sub>Gaming · Workstation · Data center<br/>RTX 3090 · A100 · H100 · Tesla</sub>
