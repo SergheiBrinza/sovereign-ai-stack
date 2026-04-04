@@ -270,46 +270,41 @@ Every component is a standard systemd unit or Docker container. No custom orches
 | Ollama | Latest | [ollama.com](https://ollama.com) |
 | RAM | 16 GB+ | More improves model load times |
 
-Apple Silicon (Mac Studio / Mac Pro) is supported via the Ollama Metal backend. vLLM requires CUDA — use Ollama-only mode on Apple hardware.
+> Apple Silicon (Mac Studio / Mac Pro) is supported via the Ollama Metal backend.  
+> vLLM requires CUDA — use Ollama-only mode on Apple hardware.
 
-## Quick Start
+## Usage
+
+Once deployed, the stack exposes a standard OpenAI-compatible API. Any existing integration works without modification:
 
 ```bash
-# 1. Verify GPU access
-nvidia-smi                        # NVIDIA
-# or: system_profiler SPDisplaysDataType   # Apple Silicon
-
-# 2. Install systemd services
-sudo cp services/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
-
-# 3. Set initial GPU owner and enable boot orchestration
-echo "ollama" > ~/.gpu_master
-sudo systemctl enable --now gpu-master.service host-api.service
-sudo systemctl enable --now ollama-proxy.service ollama-vnc.service
-
-# 4. Verify
-curl http://localhost:11434/api/tags        # Ollama responding
-curl http://localhost:8000/v1/models \      # Proxy responding
-  -H "Authorization: Bearer sk-your-key"
-```
-
-### API Key Configuration
-
-```json
-{
-  "sk-your-key-1": {
-    "mode": "combined",
+# Chat completion — drop-in OpenAI replacement
+curl https://your-server/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
     "model": "llama3.1:70b",
-    "label": "High performance"
-  },
-  "sk-your-key-2": {
-    "mode": "gpu0",
-    "model": "llama3.2:3b",
-    "label": "Fast dev"
-  }
-}
+    "messages": [{"role": "user", "content": "Explain tensor parallelism"}],
+    "stream": true
+  }'
 ```
+
+```python
+# Works with the official OpenAI Python SDK — zero code changes
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://your-server/v1",
+    api_key="YOUR_API_KEY"
+)
+
+response = client.chat.completions.create(
+    model="llama3.1:70b",
+    messages=[{"role": "user", "content": "Hello"}]
+)
+```
+
+Each API key is independently routed to a specific model and inference backend. Users never see or interact with the underlying infrastructure — they get a clean API endpoint and a key.
 
 ---
 
