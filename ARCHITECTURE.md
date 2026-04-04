@@ -8,36 +8,36 @@ External Client
       ▼ HTTPS
 Cloudflare Tunnel (Zero Trust)
       │
-      ├──► api.gmbh.vip ──────► ollama_proxy.py :8000
+      ├──► your-ollama-domain ──► ollama_proxy.py :8000
       │                               │
       │                               ├── key lookup → mode/model
-      │                               ├── GPU0 → :11434
-      │                               ├── GPU1 → :11435
-      │                               ├── GPU2 → :11436
-      │                               └── combined → :11434
+      │                               ├── instance 0 → :11434
+      │                               ├── instance 1 → :11435
+      │                               ├── instance 2 → :11436
+      │                               └── combined   → :11434
       │
-      └──► vllm.gmbh.vip ────► vllm_proxy.py :8020
+      └──► your-vllm-domain ───► vllm_proxy.py :8020
                                      │
                                      ├── key lookup → container/model
-                                     ├── gpu0 → :8001
-                                     ├── gpu1 → :8002
-                                     ├── gpu2 → :8003
-                                     └── multi → :8004
+                                     ├── instance 0 → :8001
+                                     ├── instance 1 → :8002
+                                     ├── instance 2 → :8003
+                                     └── multi      → :8004
 
 Internal Admin
       │
       ▼ Browser (LAN or tunnel)
-KI-Labor Test-Raum :80
+Web Dashboard :80
       │
-      ├──► /kube/ollama ──► websockify :8081 ──► x11vnc :5998
-      │                                               │
-      │                                         Xvfb :98
-      │                                         ollama_dashboard.py
+      ├──► /ollama ──► websockify :8081 ──► x11vnc :5998
+      │                                         │
+      │                                    Xvfb :98
+      │                                    ollama_dashboard.py
       │
-      └──► /kube/vllm ───► websockify :8082 ──► x11vnc :5997
-                                                     │
-                                               Xvfb :97
-                                               vllm_dashboard.py
+      └──► /vllm ───► websockify :8082 ──► x11vnc :5997
+                                               │
+                                          Xvfb :97
+                                          vllm_dashboard.py
 ```
 
 ## GPU State Machine
@@ -79,7 +79,7 @@ KI-Labor Test-Raum :80
 
 ```
 POST /v1/chat/completions HTTP/1.1
-Host: api.gmbh.vip
+Host: your-domain.com
 Authorization: Bearer sk-xxxxx
 Content-Type: application/json
 
@@ -98,10 +98,7 @@ Content-Type: application/json
 
 6. Load model weights (from NVMe cache if warm)
 7. Tokenize input
-8. CUDA kernel execution across 3 GPUs
-   GPU0: layers 0–26   (24 GB VRAM)
-   GPU1: layers 27–53  (24 GB VRAM)
-   GPU2: layers 54–80  (24 GB VRAM)
+8. CUDA kernel execution (distributed across available GPUs)
 9. Detokenize, stream SSE response back
 
         ▼ ollama_proxy.py → Cloudflare → Client
