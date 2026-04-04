@@ -308,7 +308,6 @@ sudo systemctl start host-api.service gpu-master.service
 
 ## Related
 
-- [KI-Labor Test-Raum](https://gmbh.vip) — Web platform integrating this stack with AI services
 - [Ollama](https://ollama.com) · [vLLM](https://github.com/vllm-project/vllm) · [noVNC](https://novnc.com)
 
 ---
