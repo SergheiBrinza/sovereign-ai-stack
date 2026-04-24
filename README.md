@@ -1,14 +1,14 @@
-# ⚡ Sovereign AI Stack
+# Sovereign AI Stack
 
 > **Your hardware. Your models. Your data. No cloud required.**  
-> A production-grade, self-hosted AI inference platform — battle-tested for 2+ years in production.  
+> A self-hosted AI inference platform, running in production on my workstation for 2+ years.  
 > Works on any GPU hardware, from gaming cards to data center accelerators.
 
 ---
 
 ## Run it on anything
 
-The stack does not care what you run it on. Whether you have a gaming rig under your desk, an Apple Silicon workstation, or a rack-mounted NVIDIA accelerator — the architecture is the same. One command. Full inference. Zero external dependencies.
+The stack does not care what you run it on. Whether you have a gaming rig under your desk, an Apple Silicon workstation, or a rack-mounted NVIDIA accelerator, the architecture is the same. One command. Full inference. Zero external dependencies.
 
 <table>
 <tr>
@@ -44,11 +44,11 @@ A complete, self-contained AI inference stack you own end-to-end:
 
 - **Ollama** runtime for fast local inference with automatic model management
 - **vLLM** with tensor-parallel multi-GPU support for maximum throughput
-- **GPU Mutex** — hardware exclusively assigned to one engine at a time, no fragmentation
-- **API Key Router** — multi-tenant access with per-key model assignment
-- **OpenAI-compatible API** — drop-in replacement, no code changes in your apps
-- **noVNC Web Dashboard** — manage everything from a browser, no SSH needed
-- **Cloudflare Tunnel** — expose your private API to the internet with zero open ports
+- **GPU Mutex**, hardware exclusively assigned to one engine at a time, no fragmentation
+- **API Key Router**, multi-tenant access with per-key model assignment
+- **OpenAI-compatible API**, drop-in replacement, no code changes in your apps
+- **noVNC Web Dashboard**, manage everything from a browser, no SSH needed
+- **Cloudflare Tunnel**, expose your private API to the internet with zero open ports
 
 ---
 
@@ -56,7 +56,7 @@ A complete, self-contained AI inference stack you own end-to-end:
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                        SOVEREIGN AI STACK                               │
 │                                                                         │
-│         Your hardware — 1 GPU, 4 GPUs, Apple Silicon, DGX              │
+│         Your hardware, 1 GPU, 4 GPUs, Apple Silicon, DGX              │
 │      ┌──────────────────────────────────────────────────────┐          │
 │      │   gaming card · workstation · server · unified memory │          │
 │      └─────────────────────────┬────────────────────────────┘          │
@@ -104,7 +104,7 @@ The modern AI landscape is dominated by API gatekeepers. Every token you send is
 
 ## Architecture Deep Dive
 
-### 1. GPU Mutex — Exclusive Hardware Assignment
+### 1. GPU Mutex, Exclusive Hardware Assignment
 
 The most critical design decision: **one inference engine owns all GPUs at any time**.
 
@@ -137,7 +137,7 @@ The 3-second sleep allows the CUDA driver to complete context destruction across
 
 ### 2. Ollama Multi-Mode Architecture
 
-Each GPU can run an independent Ollama instance, or all GPUs combine into a single high-capacity instance. Modes are represented as dedicated systemd services — switching is atomic and persisted across reboots.
+Each GPU can run an independent Ollama instance, or all GPUs combine into a single high-capacity instance. Modes are represented as dedicated systemd services, switching is atomic and persisted across reboots.
 
 ```
 Mode        GPU Assignment          Use Case
@@ -147,11 +147,11 @@ parallel    Each GPU independent    Serve multiple users simultaneously
 combined    All GPUs as one         Large models that exceed single-GPU VRAM
 ```
 
-The active mode is stored in a plain text file and read by the boot orchestrator — no daemon, no database, no cluster state.
+The active mode is stored in a plain text file and read by the boot orchestrator, no daemon, no database, no cluster state.
 
 ### 3. vLLM Docker Architecture
 
-vLLM runs as Docker containers with NVIDIA runtime — clean CUDA isolation per container:
+vLLM runs as Docker containers with NVIDIA runtime, clean CUDA isolation per container:
 
 ```yaml
 services:
@@ -186,7 +186,7 @@ Authorization: Bearer sk-xxxxx
           └── forward to localhost:11434
 ```
 
-Per-key model assignment — clients stay coded against any model name, proxy enforces the actual deployed model. API keys never reach the inference backend.
+Per-key model assignment, clients stay coded against any model name, proxy enforces the actual deployed model. API keys never reach the inference backend.
 
 ### 5. noVNC Web Management
 
@@ -203,7 +203,7 @@ Browser ─WebSocket─► websockify :8081 ─TCP─► x11vnc :5998 ─X11─�
 | Ollama | :98 | 5998 | 8081 |
 | vLLM | :97 | 5997 | 8082 |
 
-### 6. Host API — Privilege Bridge
+### 6. Host API, Privilege Bridge
 
 All privileged operations proxied through a FastAPI microservice, eliminating `sudo` while maintaining an explicit allowlist:
 
@@ -243,9 +243,9 @@ async def systemctl_action(req: SystemctlRequest):
 
 ```
 systemd (host)
-├── gpu-master.service       ← Boot orchestrator — reads ~/.gpu_master, starts the right stack
-├── host-api.service         ← Privilege bridge — systemctl/nvidia-smi without sudo
-├── ollama-*.service         ← One service per mode (single / combined) — only one active
+├── gpu-master.service       ← Boot orchestrator, reads ~/.gpu_master, starts the right stack
+├── host-api.service         ← Privilege bridge, systemctl/nvidia-smi without sudo
+├── ollama-*.service         ← One service per mode (single / combined), only one active
 ├── ollama-proxy.service     ← API key router, OpenAI-compatible endpoint
 ├── ollama-vnc.service       ← noVNC desktop: Ollama dashboard in the browser
 └── vllm-vnc.service         ← noVNC desktop: vLLM dashboard in the browser
@@ -271,14 +271,14 @@ Every component is a standard systemd unit or Docker container. No custom orches
 | RAM | 16 GB+ | More improves model load times |
 
 > Apple Silicon (Mac Studio / Mac Pro) is supported via the Ollama Metal backend.  
-> vLLM requires CUDA — use Ollama-only mode on Apple hardware.
+> vLLM requires CUDA, use Ollama-only mode on Apple hardware.
 
 ## Usage
 
 Once deployed, the stack exposes a standard OpenAI-compatible API. Any existing integration works without modification:
 
 ```bash
-# Chat completion — drop-in OpenAI replacement
+# Chat completion, drop-in OpenAI replacement
 curl https://your-server/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
@@ -290,7 +290,7 @@ curl https://your-server/v1/chat/completions \
 ```
 
 ```python
-# Works with the official OpenAI Python SDK — zero code changes
+# Works with the official OpenAI Python SDK, zero code changes
 from openai import OpenAI
 
 client = OpenAI(
@@ -304,17 +304,17 @@ response = client.chat.completions.create(
 )
 ```
 
-Each API key is independently routed to a specific model and inference backend. Users never see or interact with the underlying infrastructure — they get a clean API endpoint and a key.
+Each API key is independently routed to a specific model and inference backend. Users never see or interact with the underlying infrastructure, they get a clean API endpoint and a key.
 
 ---
 
 ## Design Philosophy
 
-**Hardware sovereignty first** — no model weight ever leaves the machine. No prompt is logged to a third-party service.
+**Hardware sovereignty first**, no model weight ever leaves the machine. No prompt is logged to a third-party service.
 
-**Mutual exclusion over resource sharing** — sharing GPUs between inference engines produces fragmented performance and complex failure modes. The GPU mutex makes the choice explicit and deterministic.
+**Mutual exclusion over resource sharing**, sharing GPUs between inference engines produces fragmented performance and complex failure modes. The GPU mutex makes the choice explicit and deterministic.
 
-**Operational simplicity** — one state file drives the entire boot sequence. One API gateway routes all traffic. System administration through a GUI that wraps standard `systemctl` calls — no proprietary orchestration layer, no vendor lock-in.
+**Operational simplicity**, one state file drives the entire boot sequence. One API gateway routes all traffic. System administration through a GUI that wraps standard `systemctl` calls, no proprietary orchestration layer, no vendor lock-in.
 
 ---
 
@@ -326,7 +326,7 @@ Each API key is independently routed to a specific model and inference backend. 
 
 ## License
 
-MIT — Use freely. Host your own. Own your stack.
+MIT, Use freely. Host your own. Own your stack.
 
 ---
 
@@ -335,3 +335,7 @@ MIT — Use freely. Host your own. Own your stack.
 **Built for the sovereign web. 2+ years in production. No clouds required.**
 
 </div>
+
+---
+
+Author: Serghei Brinza, AI engineer. Other projects: [github.com/SergheiBrinza](https://github.com/SergheiBrinza)
